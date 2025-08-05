@@ -19,7 +19,7 @@ export const BooksList = ({ onBookSelect }: BooksListProps) => {
     return (
       <Card className="border-0 shadow-gentle bg-card/80 backdrop-blur-sm">
         <CardHeader>
-          <CardTitle className="font-crimson text-primary">Livros da Bíblia</CardTitle>
+          <CardTitle className="font-crimson text-primary">Bible Books</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
@@ -36,38 +36,38 @@ export const BooksList = ({ onBookSelect }: BooksListProps) => {
     return (
       <Card className="border-0 shadow-gentle bg-card/80 backdrop-blur-sm">
         <CardHeader>
-          <CardTitle className="font-crimson text-primary">Livros da Bíblia</CardTitle>
+          <CardTitle className="font-crimson text-primary">Bible Books</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-muted-foreground text-center">
-            Erro ao carregar os livros da Bíblia
+            Error loading Bible books
           </p>
         </CardContent>
       </Card>
     );
   }
 
-  const oldTestament = books?.filter(book => book.testament === 'VT') || [];
-  const newTestament = books?.filter(book => book.testament === 'NT') || [];
+  const oldTestament = books?.slice(0, 39) || [];
+  const newTestament = books?.slice(39) || [];
 
   return (
     <div className="space-y-6">
       <Card className="border-0 shadow-gentle bg-card/80 backdrop-blur-sm">
         <CardHeader>
-          <CardTitle className="font-crimson text-primary">Antigo Testamento</CardTitle>
+          <CardTitle className="font-crimson text-primary">Old Testament</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
             {oldTestament.map((book) => (
               <Button
-                key={book.abbrev.pt}
+                key={book.name}
                 variant="outline"
                 className="h-auto p-3 text-left flex flex-col items-start gap-1 hover:bg-secondary/20 border-border/50"
                 onClick={() => onBookSelect(book)}
               >
                 <span className="font-medium text-sm">{book.name}</span>
                 <span className="text-xs text-muted-foreground">
-                  {book.chapters} capítulos
+                  {book.chapters} chapters
                 </span>
               </Button>
             ))}
@@ -77,20 +77,20 @@ export const BooksList = ({ onBookSelect }: BooksListProps) => {
 
       <Card className="border-0 shadow-gentle bg-card/80 backdrop-blur-sm">
         <CardHeader>
-          <CardTitle className="font-crimson text-primary">Novo Testamento</CardTitle>
+          <CardTitle className="font-crimson text-primary">New Testament</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
             {newTestament.map((book) => (
               <Button
-                key={book.abbrev.pt}
+                key={book.name}
                 variant="outline"
                 className="h-auto p-3 text-left flex flex-col items-start gap-1 hover:bg-secondary/20 border-border/50"
                 onClick={() => onBookSelect(book)}
               >
                 <span className="font-medium text-sm">{book.name}</span>
                 <span className="text-xs text-muted-foreground">
-                  {book.chapters} capítulos
+                  {book.chapters} chapters
                 </span>
               </Button>
             ))}

@@ -14,10 +14,10 @@ export const ChaptersList = ({ book, onChapterSelect }: ChaptersListProps) => {
     <Card className="border-0 shadow-gentle bg-card/80 backdrop-blur-sm">
       <CardHeader>
         <CardTitle className="font-crimson text-primary">
-          {book.name} - Capítulos
+          {book.name} - Chapters
         </CardTitle>
         <p className="text-sm text-muted-foreground">
-          Autor: {book.author} • {book.chapters} capítulos
+          {book.chapters} chapters
         </p>
       </CardHeader>
       <CardContent>

@@ -47,7 +47,7 @@ export const Header = ({
               onClick={() => onViewChange('home')}
             >
               <Home className="h-4 w-4 mr-2" />
-              Início
+              Home
             </Button>
             <Button
               variant={currentView === 'books' ? 'secondary' : 'ghost'}
@@ -55,7 +55,7 @@ export const Header = ({
               onClick={() => onViewChange('books')}
             >
               <Book className="h-4 w-4 mr-2" />
-              Livros
+              Books
             </Button>
             <Button
               variant={currentView === 'search' ? 'secondary' : 'ghost'}
@@ -63,13 +63,13 @@ export const Header = ({
               onClick={() => onViewChange('search')}
             >
               <Search className="h-4 w-4 mr-2" />
-              Buscar
+              Search
             </Button>
           </nav>
 
           <Select value={version} onValueChange={onVersionChange}>
             <SelectTrigger className="w-48">
-              <SelectValue placeholder="Versão da Bíblia" />
+              <SelectValue placeholder="Bible Version" />
             </SelectTrigger>
             <SelectContent>
               {BIBLE_VERSIONS.map((v) => (
@@ -89,7 +89,7 @@ export const Header = ({
             onClick={() => onViewChange('home')}
           >
             <Home className="h-4 w-4 mr-1" />
-            Início
+            Home
           </Button>
           <Button
             variant={currentView === 'books' ? 'secondary' : 'ghost'}
@@ -97,7 +97,7 @@ export const Header = ({
             onClick={() => onViewChange('books')}
           >
             <Book className="h-4 w-4 mr-1" />
-            Livros
+            Books
           </Button>
           <Button
             variant={currentView === 'search' ? 'secondary' : 'ghost'}
@@ -105,7 +105,7 @@ export const Header = ({
             onClick={() => onViewChange('search')}
           >
             <Search className="h-4 w-4 mr-1" />
-            Buscar
+            Search
           </Button>
         </nav>
       </div>

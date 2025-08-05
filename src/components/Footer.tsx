@@ -3,7 +3,7 @@ export const Footer = () => {
     <footer className="mt-16 py-8 border-t border-border/50 bg-card/50 backdrop-blur-sm">
       <div className="container mx-auto px-4 text-center">
         <p className="text-sm text-muted-foreground">
-          Feito por essas pessoas maravilhosas da{" "}
+          Made by those wonderful people at{" "}
           <a 
             href="https://nexushavenn.netlify.app" 
             target="_blank" 

@@ -13,14 +13,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 type View = 'home' | 'books' | 'chapters' | 'verses' | 'search';
 
 export const BibleApp = () => {
-  const [version, setVersion] = useState('nvi');
+  const [version, setVersion] = useState('kjv');
   const [currentView, setCurrentView] = useState<View>('home');
   const [selectedBook, setSelectedBook] = useState<Book | null>(null);
   const [selectedChapter, setSelectedChapter] = useState<number | null>(null);
 
   const { data: chapterData, isLoading: chapterLoading } = useQuery<Chapter>({
-    queryKey: ['chapter', version, selectedBook?.abbrev.pt, selectedChapter],
-    queryFn: () => bibleApi.getChapter(version, selectedBook!.abbrev.pt, selectedChapter!),
+    queryKey: ['chapter', selectedBook?.name, selectedChapter],
+    queryFn: () => bibleApi.getChapter(selectedBook!.name, selectedChapter!),
     enabled: currentView === 'verses' && selectedBook && selectedChapter !== null,
   });
 
@@ -55,11 +55,11 @@ export const BibleApp = () => {
             <VerseOfTheDay version={version} />
             <div className="text-center space-y-4">
               <h2 className="text-3xl font-crimson text-primary">
-                Bem-vindo ao UGSelah
+                Welcome to UGSelah
               </h2>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-                Explore a Palavra de Deus com nossa aplicação de leitura bíblica. 
-                Descubra versículos, busque passagens e aprofunde-se no conhecimento sagrado.
+                Explore God's Word with our Bible reading application. 
+                Discover verses, search passages, and deepen your sacred knowledge.
               </p>
             </div>
           </div>
@@ -97,7 +97,7 @@ export const BibleApp = () => {
         ) : null;
 
       case 'search':
-        return <SearchBar version={version} />;
+        return <SearchBar />;
 
       default:
         return null;

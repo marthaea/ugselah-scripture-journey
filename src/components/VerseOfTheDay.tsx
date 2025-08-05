@@ -9,8 +9,8 @@ interface VerseOfTheDayProps {
 
 export const VerseOfTheDay = ({ version }: VerseOfTheDayProps) => {
   const { data: verse, isLoading, error } = useQuery<RandomVerse>({
-    queryKey: ['randomVerse', version],
-    queryFn: () => bibleApi.getRandomVerse(version),
+    queryKey: ['randomVerse'],
+    queryFn: () => bibleApi.getRandomVerse(),
     staleTime: 1000 * 60 * 60, // 1 hour
   });
 
@@ -19,7 +19,7 @@ export const VerseOfTheDay = ({ version }: VerseOfTheDayProps) => {
       <Card className="border-0 shadow-elevated bg-gradient-spiritual text-primary-foreground">
         <CardHeader>
           <CardTitle className="text-center font-crimson text-xl">
-            Verso do Dia
+            Verse of the Day
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -35,12 +35,12 @@ export const VerseOfTheDay = ({ version }: VerseOfTheDayProps) => {
       <Card className="border-0 shadow-elevated bg-gradient-spiritual text-primary-foreground">
         <CardHeader>
           <CardTitle className="text-center font-crimson text-xl">
-            Verso do Dia
+            Verse of the Day
           </CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-center text-primary-foreground/80">
-            Erro ao carregar o verso do dia
+            Error loading verse of the day
           </p>
         </CardContent>
       </Card>
@@ -51,7 +51,7 @@ export const VerseOfTheDay = ({ version }: VerseOfTheDayProps) => {
     <Card className="border-0 shadow-elevated bg-gradient-spiritual text-primary-foreground">
       <CardHeader>
         <CardTitle className="text-center font-crimson text-xl">
-          Verso do Dia
+          Verse of the Day
         </CardTitle>
       </CardHeader>
       <CardContent className="text-center space-y-4">
@@ -59,7 +59,7 @@ export const VerseOfTheDay = ({ version }: VerseOfTheDayProps) => {
           "{verse?.text}"
         </blockquote>
         <cite className="text-sm font-medium opacity-90">
-          {verse?.book.name} {verse?.chapter}:{verse?.number}
+          {verse?.reference}
         </cite>
       </CardContent>
     </Card>
