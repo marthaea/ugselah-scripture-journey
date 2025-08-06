@@ -81,33 +81,33 @@ export const VersesDisplay = ({ verses, bookName, chapterNumber }: VersesDisplay
     <div className="space-y-6">
       {/* Controls */}
       <Card className="border-0 shadow-gentle bg-card/80 backdrop-blur-sm">
-        <CardContent className="p-4">
-          <div className="flex flex-col sm:flex-row flex-wrap items-start sm:items-center gap-4">
-            <div className="flex items-center gap-2 flex-wrap">
+        <CardContent className="p-3 sm:p-4">
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
               <Type className="w-4 h-4 text-muted-foreground" />
               <span className="text-sm font-medium">Font Size:</span>
-              <div className="flex gap-1">
+              <div className="flex gap-1 flex-wrap">
                 {Object.entries(fontSizes).map(([size, _]) => (
                   <Button
                     key={size}
                     variant={fontSize === size ? "default" : "outline"}
                     size="sm"
                     onClick={() => setFontSize(size as any)}
-                    className="h-8 w-12 p-0 text-xs"
+                    className="h-9 min-w-[44px] px-3 text-xs touch-manipulation"
                   >
                     {size.toUpperCase()}
                   </Button>
                 ))}
               </div>
             </div>
-            <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
               <Highlighter className="w-4 h-4 text-muted-foreground" />
-              <span className="text-sm font-medium">Highlight:</span>
-              <div className="flex gap-1">
+              <span className="text-sm font-medium">Highlight Colors:</span>
+              <div className="flex gap-2 flex-wrap">
                 {highlightColors.map((color) => (
                   <div
                     key={color.color}
-                    className={`w-6 h-6 rounded cursor-pointer border-2 ${color.class}`}
+                    className={`w-8 h-8 rounded-lg cursor-pointer border-2 ${color.class} touch-manipulation hover:scale-110 transition-transform`}
                     title={`Highlight in ${color.name}`}
                   />
                 ))}
@@ -119,17 +119,17 @@ export const VersesDisplay = ({ verses, bookName, chapterNumber }: VersesDisplay
 
       {/* Chapter Content */}
       <Card className="border-0 shadow-gentle bg-card/80 backdrop-blur-sm">
-        <CardHeader className="pb-4">
-          <div className="flex items-center justify-between">
-            <CardTitle className="text-2xl font-crimson text-primary">
+        <CardHeader className="pb-3 sm:pb-4 px-3 sm:px-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <CardTitle className="text-lg sm:text-2xl font-crimson text-primary leading-tight">
               {bookName} - Chapter {chapterNumber}
             </CardTitle>
-            <Badge variant="secondary" className="text-xs">
+            <Badge variant="secondary" className="text-xs self-start sm:self-auto">
               {verses.length} verses
             </Badge>
           </div>
         </CardHeader>
-        <CardContent className="space-y-1">
+        <CardContent className="space-y-2 px-3 sm:px-6 pb-6">
           {verses.map((verse, index) => {
             const verseNumber = verse.verse || index + 1;
             const isHighlighted = highlightedVerses[verseNumber];
@@ -138,57 +138,63 @@ export const VersesDisplay = ({ verses, bookName, chapterNumber }: VersesDisplay
             return (
               <div
                 key={verseNumber}
-                className={`group flex gap-3 p-3 rounded-lg transition-all duration-200 hover:bg-accent/20 ${
+                className={`group flex gap-3 sm:gap-4 p-3 sm:p-4 rounded-lg transition-all duration-200 hover:bg-accent/20 active:bg-accent/30 ${
                   isHighlighted ? getHighlightClass(verseNumber) + ' border-l-4' : ''
                 }`}
               >
-                <span className="verse-number flex-shrink-0 w-8 h-8 rounded-full bg-secondary/20 flex items-center justify-center text-xs font-semibold">
+                <span className="verse-number flex-shrink-0 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-secondary/20 flex items-center justify-center text-xs sm:text-sm font-semibold touch-manipulation">
                   {verseNumber}
                 </span>
-                <div className="flex-1">
-                  <p className={`verse-text leading-relaxed ${fontSizes[fontSize]}`}>
+                <div className="flex-1 min-w-0">
+                  <p className={`verse-text leading-relaxed sm:leading-loose ${fontSizes[fontSize]} text-foreground selection:bg-primary/20`}>
                     {verse.text}
                   </p>
                   
-                  {/* Verse Actions */}
-                  <div className="flex flex-wrap items-center gap-1 mt-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <div className="flex gap-1">
+                  {/* Mobile-first Verse Actions */}
+                  <div className="flex flex-wrap items-center gap-2 mt-3 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                    <div className="flex gap-1 flex-wrap">
                       {highlightColors.map((color) => (
                         <Button
                           key={color.color}
                           variant="ghost"
                           size="sm"
-                          className="h-6 px-1 text-xs"
+                          className="h-8 w-8 p-0 touch-manipulation hover:scale-110 transition-transform"
                           onClick={() => handleHighlight(verseNumber, color.color)}
+                          title={`Highlight in ${color.name}`}
                         >
-                          <div className={`w-3 h-3 rounded ${color.class}`} />
+                          <div className={`w-4 h-4 rounded ${color.class}`} />
                         </Button>
                       ))}
                     </div>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-6 px-2"
-                      onClick={() => handleBookmark(verseNumber)}
-                    >
-                      <Bookmark className={`w-3 h-3 ${isBookmarked ? 'fill-current' : ''}`} />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-6 px-2"
-                      onClick={() => speakVerse(verse.text)}
-                    >
-                      <Volume2 className="w-3 h-3" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-6 px-2"
-                      onClick={() => handleShare(verse, index)}
-                    >
-                      <Share className="w-3 h-3" />
-                    </Button>
+                    <div className="flex gap-1">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-8 px-3 touch-manipulation"
+                        onClick={() => handleBookmark(verseNumber)}
+                        title="Bookmark verse"
+                      >
+                        <Bookmark className={`w-4 h-4 ${isBookmarked ? 'fill-current text-primary' : ''}`} />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-8 px-3 touch-manipulation"
+                        onClick={() => speakVerse(verse.text)}
+                        title="Listen to verse"
+                      >
+                        <Volume2 className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-8 px-3 touch-manipulation"
+                        onClick={() => handleShare(verse, index)}
+                        title="Share verse"
+                      >
+                        <Share className="w-4 h-4" />
+                      </Button>
+                    </div>
                   </div>
                 </div>
               </div>
