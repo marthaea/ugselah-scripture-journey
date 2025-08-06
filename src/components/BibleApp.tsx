@@ -10,6 +10,7 @@ import { SearchBar } from "./SearchBar";
 import { QuickNavigation } from "./QuickNavigation";
 import { ReadingPlan } from "./ReadingPlan";
 import { Sidebar } from "./Sidebar";
+import { Settings } from "./Settings";
 import { Book, bibleApi, Chapter } from "@/lib/api";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
@@ -25,8 +26,8 @@ export const BibleApp = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const { data: chapterData, isLoading: chapterLoading } = useQuery<Chapter>({
-    queryKey: ['chapter', selectedBook?.name, selectedChapter],
-    queryFn: () => bibleApi.getChapter(selectedBook!.name, selectedChapter!),
+    queryKey: ['chapter', selectedBook?.name, selectedChapter, version],
+    queryFn: () => bibleApi.getChapter(selectedBook!.name, selectedChapter!, version),
     enabled: currentView === 'verses' && selectedBook && selectedChapter !== null,
   });
 
@@ -75,7 +76,7 @@ export const BibleApp = () => {
             <ReadingPlan />
             <div className="text-center space-y-4">
               <h2 className="text-3xl font-crimson text-primary">
-                Welcome to UGSelah
+                Welcome to SCRIPTURE
               </h2>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
                 Explore God's Word with our Bible reading application. 
@@ -139,12 +140,7 @@ export const BibleApp = () => {
         );
 
       case 'settings':
-        return (
-          <div className="text-center space-y-4">
-            <h2 className="text-2xl font-crimson text-primary">Settings</h2>
-            <p className="text-muted-foreground">App settings and preferences.</p>
-          </div>
-        );
+        return <Settings version={version} onVersionChange={setVersion} />;
 
       default:
         return null;
@@ -174,7 +170,7 @@ export const BibleApp = () => {
         )}
 
         {/* Main Content */}
-        <div className="flex-1 flex flex-col min-h-screen">
+        <div className="flex-1 flex flex-col min-h-screen lg:ml-0">
           <Header
             version={version}
             onVersionChange={setVersion}
@@ -185,8 +181,8 @@ export const BibleApp = () => {
             onMenuClick={() => setSidebarOpen(true)}
           />
 
-          <main className="flex-1 p-4 lg:p-8 ml-0 lg:ml-0">
-            <div className="max-w-4xl mx-auto">
+          <main className="flex-1 p-3 sm:p-4 lg:p-8 overflow-x-hidden">
+            <div className="max-w-4xl mx-auto w-full">
               {renderContent()}
             </div>
           </main>

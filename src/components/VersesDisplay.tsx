@@ -82,32 +82,36 @@ export const VersesDisplay = ({ verses, bookName, chapterNumber }: VersesDisplay
       {/* Controls */}
       <Card className="border-0 shadow-gentle bg-card/80 backdrop-blur-sm">
         <CardContent className="p-4">
-          <div className="flex flex-wrap items-center gap-4">
-            <div className="flex items-center gap-2">
+          <div className="flex flex-col sm:flex-row flex-wrap items-start sm:items-center gap-4">
+            <div className="flex items-center gap-2 flex-wrap">
               <Type className="w-4 h-4 text-muted-foreground" />
               <span className="text-sm font-medium">Font Size:</span>
-              {Object.entries(fontSizes).map(([size, _]) => (
-                <Button
-                  key={size}
-                  variant={fontSize === size ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => setFontSize(size as any)}
-                  className="h-8 w-8 p-0"
-                >
-                  {size.toUpperCase()}
-                </Button>
-              ))}
+              <div className="flex gap-1">
+                {Object.entries(fontSizes).map(([size, _]) => (
+                  <Button
+                    key={size}
+                    variant={fontSize === size ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setFontSize(size as any)}
+                    className="h-8 w-12 p-0 text-xs"
+                  >
+                    {size.toUpperCase()}
+                  </Button>
+                ))}
+              </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <Highlighter className="w-4 h-4 text-muted-foreground" />
               <span className="text-sm font-medium">Highlight:</span>
-              {highlightColors.map((color) => (
-                <div
-                  key={color.color}
-                  className={`w-6 h-6 rounded cursor-pointer border-2 ${color.class}`}
-                  title={`Highlight in ${color.name}`}
-                />
-              ))}
+              <div className="flex gap-1">
+                {highlightColors.map((color) => (
+                  <div
+                    key={color.color}
+                    className={`w-6 h-6 rounded cursor-pointer border-2 ${color.class}`}
+                    title={`Highlight in ${color.name}`}
+                  />
+                ))}
+              </div>
             </div>
           </div>
         </CardContent>
@@ -147,19 +151,20 @@ export const VersesDisplay = ({ verses, bookName, chapterNumber }: VersesDisplay
                   </p>
                   
                   {/* Verse Actions */}
-                  <div className="flex items-center gap-2 mt-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                    {highlightColors.map((color) => (
-                      <Button
-                        key={color.color}
-                        variant="ghost"
-                        size="sm"
-                        className="h-6 px-2 text-xs"
-                        onClick={() => handleHighlight(verseNumber, color.color)}
-                      >
-                        <div className={`w-3 h-3 rounded ${color.class} mr-1`} />
-                        {color.name}
-                      </Button>
-                    ))}
+                  <div className="flex flex-wrap items-center gap-1 mt-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <div className="flex gap-1">
+                      {highlightColors.map((color) => (
+                        <Button
+                          key={color.color}
+                          variant="ghost"
+                          size="sm"
+                          className="h-6 px-1 text-xs"
+                          onClick={() => handleHighlight(verseNumber, color.color)}
+                        >
+                          <div className={`w-3 h-3 rounded ${color.class}`} />
+                        </Button>
+                      ))}
+                    </div>
                     <Button
                       variant="ghost"
                       size="sm"

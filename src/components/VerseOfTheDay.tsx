@@ -9,8 +9,8 @@ interface VerseOfTheDayProps {
 
 export const VerseOfTheDay = ({ version }: VerseOfTheDayProps) => {
   const { data: verse, isLoading, error } = useQuery<RandomVerse>({
-    queryKey: ['randomVerse'],
-    queryFn: () => bibleApi.getRandomVerse(),
+    queryKey: ['randomVerse', version],
+    queryFn: () => bibleApi.getRandomVerse(version),
     staleTime: 1000 * 60 * 60, // 1 hour
   });
 

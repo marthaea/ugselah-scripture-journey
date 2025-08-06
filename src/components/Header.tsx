@@ -52,11 +52,11 @@ export const Header = ({
             <div className="flex items-center gap-3">
               <img 
                 src="/lovable-uploads/816f67fa-77b7-4336-969e-19ae98a848b0.png" 
-                alt="UGSelah Logo" 
+                alt="SCRIPTURE Logo" 
                 className="w-8 h-8"
               />
               <h1 className="text-xl font-crimson font-bold text-primary">
-                UGSelah
+                SCRIPTURE
               </h1>
             </div>
           </div>

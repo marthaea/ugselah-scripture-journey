@@ -107,13 +107,17 @@ const BIBLE_BOOKS = [
 
 export const bibleApi = {
   // Get random verse
-  async getRandomVerse(): Promise<RandomVerse> {
+  async getRandomVerse(version: string = 'kjv'): Promise<RandomVerse> {
     // Get a random book and chapter to fetch a random verse
     const randomBook = Math.floor(Math.random() * BIBLE_BOOKS.length);
     const book = BIBLE_BOOKS[randomBook];
     const randomChapter = Math.floor(Math.random() * book.chapters) + 1;
     
-    const response = await fetch(`${API_BASE_URL}/${book.name}%20${randomChapter}`);
+    const url = version === 'kjv' 
+      ? `${API_BASE_URL}/${book.name}%20${randomChapter}`
+      : `${API_BASE_URL}/${book.name}%20${randomChapter}?translation=${version}`;
+    
+    const response = await fetch(url);
     if (!response.ok) {
       throw new Error('Failed to fetch random verse');
     }
@@ -127,10 +131,15 @@ export const bibleApi = {
     return {
       reference: `${book.name} ${randomChapter}:${randomVerseIndex + 1}`,
       text: verseText.replace(/^\d+\s*/, ''), // Remove verse number from beginning
-      translation_id: 'kjv',
-      translation_name: 'King James Version',
-      translation_note: ''
+      translation_id: data.translation_id || version,
+      translation_name: data.translation_name || this.getVersionName(version),
+      translation_note: data.translation_note || ''
     };
+  },
+
+  getVersionName(code: string): string {
+    const version = BIBLE_VERSIONS.find(v => v.code === code);
+    return version?.name || 'King James Version';
   },
 
   // Get all books
@@ -139,8 +148,12 @@ export const bibleApi = {
   },
 
   // Get chapter verses
-  async getChapter(bookName: string, chapter: number): Promise<Chapter> {
-    const response = await fetch(`${API_BASE_URL}/${encodeURIComponent(bookName)}%20${chapter}`);
+  async getChapter(bookName: string, chapter: number, version: string = 'kjv'): Promise<Chapter> {
+    const url = version === 'kjv' 
+      ? `${API_BASE_URL}/${encodeURIComponent(bookName)}%20${chapter}`
+      : `${API_BASE_URL}/${encodeURIComponent(bookName)}%20${chapter}?translation=${version}`;
+      
+    const response = await fetch(url);
     if (!response.ok) {
       throw new Error('Failed to fetch chapter');
     }
