@@ -107,7 +107,7 @@ export const VersesDisplay = ({ verses, bookName, chapterNumber }: VersesDisplay
                 {highlightColors.map((color) => (
                   <div
                     key={color.color}
-                    className={`w-8 h-8 rounded-lg cursor-pointer border-2 ${color.class} touch-manipulation hover:scale-110 transition-transform`}
+                    className={`w-8 h-8 rounded-lg cursor-pointer border-2 ${color.class} transform-gpu will-change-transform transition-transform duration-200 hover:scale-105 active:scale-95`}
                     title={`Highlight in ${color.name}`}
                   />
                 ))}
@@ -158,7 +158,7 @@ export const VersesDisplay = ({ verses, bookName, chapterNumber }: VersesDisplay
                           key={color.color}
                           variant="ghost"
                           size="sm"
-                          className="h-8 w-8 p-0 touch-manipulation hover:scale-110 transition-transform"
+                          className="h-8 w-8 p-0 transform-gpu will-change-transform transition-transform duration-200 hover:scale-105 active:scale-95"
                           onClick={() => handleHighlight(verseNumber, color.color)}
                           title={`Highlight in ${color.name}`}
                         >

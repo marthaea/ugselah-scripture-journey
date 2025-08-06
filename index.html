@@ -7,6 +7,18 @@
     <meta name="description" content="Explore God's Word with SCRIPTURE - a modern Bible reading application" />
     <meta name="author" content="Nexus" />
 
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#8B5CF6" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="SCRIPTURE" />
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json" />
+    
+    <!-- Apple Touch Icons -->
+    <link rel="apple-touch-icon" href="/lovable-uploads/816f67fa-77b7-4336-969e-19ae98a848b0.png" />
+
     <meta property="og:title" content="SCRIPTURE - Bible Reading App" />
     <meta property="og:description" content="Explore God's Word with SCRIPTURE - a modern Bible reading application" />
     <meta property="og:type" content="website" />
@@ -20,5 +32,18 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js')
+            .then((registration) => {
+              console.log('SW registered: ', registration);
+            })
+            .catch((registrationError) => {
+              console.log('SW registration failed: ', registrationError);
+            });
+        });
+      }
+    </script>
   </body>
 </html>
