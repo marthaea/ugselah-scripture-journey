@@ -11,6 +11,8 @@ import { QuickNavigation } from "./QuickNavigation";
 import { ReadingPlan } from "./ReadingPlan";
 import { Sidebar } from "./Sidebar";
 import { Settings } from "./Settings";
+import { BookmarksView } from "./BookmarksView";
+import { ReadingHistoryView } from "./ReadingHistoryView";
 import { Book, bibleApi, Chapter } from "@/lib/api";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
@@ -68,12 +70,25 @@ export const BibleApp = () => {
         return (
           <div className="space-y-8">
             <VerseOfTheDay version={version} />
+            
+            {/* Read Bible Button */}
+            <div className="text-center">
+              <Button 
+                onClick={() => setCurrentView('books')}
+                size="lg"
+                className="bg-gradient-spiritual text-primary-foreground shadow-elevated hover:shadow-gentle transition-all duration-300 px-8 py-4 text-lg font-semibold"
+              >
+                📖 Read the Bible
+              </Button>
+            </div>
+            
             <QuickNavigation 
               onNavigate={handleQuickNavigation}
               currentBook={selectedBook?.name}
               currentChapter={selectedChapter}
             />
-            <ReadingPlan />
+            <ReadingPlan onNavigate={handleQuickNavigation} />
+            
             <div className="text-center space-y-4">
               <h2 className="text-3xl font-crimson text-primary">
                 Welcome to SCRIPTURE
@@ -82,6 +97,30 @@ export const BibleApp = () => {
                 Explore God's Word with our Bible reading application. 
                 Discover verses, search passages, and deepen your sacred knowledge.
               </p>
+            </div>
+            
+            {/* Bible Versions Explanation */}
+            <div className="bg-card/50 rounded-lg p-6 space-y-4">
+              <h3 className="text-xl font-crimson text-primary text-center">Bible Versions Available</h3>
+              <div className="grid gap-3 text-sm">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div className="p-3 bg-background/50 rounded">
+                    <strong>World English Bible (WEB)</strong> - A modern, accurate public domain translation
+                  </div>
+                  <div className="p-3 bg-background/50 rounded">
+                    <strong>King James Version (KJV)</strong> - The classic 1611 translation with traditional language
+                  </div>
+                  <div className="p-3 bg-background/50 rounded">
+                    <strong>American Standard Version (ASV)</strong> - 1901 revision of the King James Version
+                  </div>
+                  <div className="p-3 bg-background/50 rounded">
+                    <strong>Darby Bible</strong> - John Nelson Darby's literal translation
+                  </div>
+                </div>
+                <p className="text-muted-foreground text-center">
+                  Choose your preferred version from the header dropdown to enhance your reading experience.
+                </p>
+              </div>
             </div>
           </div>
         );
@@ -121,23 +160,13 @@ export const BibleApp = () => {
         return <SearchBar />;
 
       case 'reading-plan':
-        return <ReadingPlan />;
+        return <ReadingPlan onNavigate={handleQuickNavigation} />;
 
       case 'bookmarks':
-        return (
-          <div className="text-center space-y-4">
-            <h2 className="text-2xl font-crimson text-primary">Your Bookmarks</h2>
-            <p className="text-muted-foreground">Your saved verses will appear here.</p>
-          </div>
-        );
+        return <BookmarksView onNavigate={handleQuickNavigation} />;
 
       case 'history':
-        return (
-          <div className="text-center space-y-4">
-            <h2 className="text-2xl font-crimson text-primary">Reading History</h2>
-            <p className="text-muted-foreground">Your recently read chapters will appear here.</p>
-          </div>
-        );
+        return <ReadingHistoryView onNavigate={handleQuickNavigation} />;
 
       case 'settings':
         return <Settings version={version} onVersionChange={setVersion} />;
@@ -149,11 +178,11 @@ export const BibleApp = () => {
 
   return (
     <div className="min-h-screen bg-gradient-peaceful">
-      <div className="flex">
+      <div className="flex w-full">
         {/* Sidebar */}
-        <div className={`fixed inset-y-0 left-0 z-50 transition-transform duration-300 ${
+        <div className={`fixed inset-y-0 left-0 z-50 transition-transform duration-300 transform-gpu ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-        } lg:translate-x-0 lg:static lg:z-auto`}>
+        } lg:translate-x-0 lg:static lg:z-auto will-change-transform`}>
           <Sidebar 
             currentView={currentView}
             onViewChange={(view) => setCurrentView(view as View)}
@@ -170,7 +199,7 @@ export const BibleApp = () => {
         )}
 
         {/* Main Content */}
-        <div className="flex-1 flex flex-col min-h-screen lg:ml-0">
+        <div className="flex-1 flex flex-col min-h-screen lg:ml-0 w-full max-w-full">
           <Header
             version={version}
             onVersionChange={setVersion}
@@ -181,7 +210,7 @@ export const BibleApp = () => {
             onMenuClick={() => setSidebarOpen(true)}
           />
 
-          <main className="flex-1 p-3 sm:p-4 lg:p-8 overflow-x-hidden">
+          <main className="flex-1 p-3 sm:p-4 lg:p-8 overflow-x-hidden w-full">
             <div className="max-w-4xl mx-auto w-full">
               {renderContent()}
             </div>

@@ -13,6 +13,16 @@ interface HeaderProps {
   onMenuClick?: () => void;
 }
 
+const handleDownloadApp = () => {
+  if ('serviceWorker' in navigator) {
+    // For PWA installation
+    window.dispatchEvent(new Event('beforeinstallprompt'));
+  } else {
+    // Fallback - show instructions
+    alert('To install this app:\n\n📱 On mobile: Use "Add to Home Screen" from your browser menu\n💻 On desktop: Look for the install icon in your browser address bar');
+  }
+};
+
 export const Header = ({ 
   version, 
   onVersionChange, 
@@ -61,19 +71,30 @@ export const Header = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 sm:gap-4">
             <Select value={version} onValueChange={onVersionChange}>
-              <SelectTrigger className="w-[120px]">
+              <SelectTrigger className="w-[100px] sm:w-[140px] text-xs sm:text-sm">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 {BIBLE_VERSIONS.map((v) => (
                   <SelectItem key={v.code} value={v.code}>
-                    {v.code.toUpperCase()}
+                    <span className="hidden sm:inline">{v.name}</span>
+                    <span className="sm:hidden">{v.code.toUpperCase()}</span>
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
+            
+            {/* Download App Button */}
+            <Button 
+              onClick={handleDownloadApp}
+              variant="outline"
+              size="sm"
+              className="hidden sm:flex bg-card/50 border-primary/20 hover:bg-primary/10 text-primary font-medium text-xs"
+            >
+              📱 Download
+            </Button>
           </div>
         </div>
       </div>
