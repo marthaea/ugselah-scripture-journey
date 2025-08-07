@@ -19,7 +19,7 @@ import { Menu } from "lucide-react";
 type View = 'home' | 'books' | 'chapters' | 'verses' | 'search' | 'bookmarks' | 'reading-plan' | 'history' | 'settings';
 
 export const BibleApp = () => {
-  const [version, setVersion] = useState('kjv');
+  const [version, setVersion] = useState('web');
   const [currentView, setCurrentView] = useState<View>('home');
   const [selectedBook, setSelectedBook] = useState<Book | null>(null);
   const [selectedChapter, setSelectedChapter] = useState<number | null>(null);

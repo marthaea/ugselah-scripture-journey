@@ -107,13 +107,13 @@ const BIBLE_BOOKS = [
 
 export const bibleApi = {
   // Get random verse
-  async getRandomVerse(version: string = 'kjv'): Promise<RandomVerse> {
+  async getRandomVerse(version: string = 'web'): Promise<RandomVerse> {
     // Get a random book and chapter to fetch a random verse
     const randomBook = Math.floor(Math.random() * BIBLE_BOOKS.length);
     const book = BIBLE_BOOKS[randomBook];
     const randomChapter = Math.floor(Math.random() * book.chapters) + 1;
     
-    const url = version === 'kjv' 
+    const url = version === 'web' 
       ? `${API_BASE_URL}/${book.name}%20${randomChapter}`
       : `${API_BASE_URL}/${book.name}%20${randomChapter}?translation=${version}`;
     
@@ -139,7 +139,7 @@ export const bibleApi = {
 
   getVersionName(code: string): string {
     const version = BIBLE_VERSIONS.find(v => v.code === code);
-    return version?.name || 'King James Version';
+    return version?.name || 'World English Bible';
   },
 
   // Get all books
@@ -148,8 +148,8 @@ export const bibleApi = {
   },
 
   // Get chapter verses
-  async getChapter(bookName: string, chapter: number, version: string = 'kjv'): Promise<Chapter> {
-    const url = version === 'kjv' 
+  async getChapter(bookName: string, chapter: number, version: string = 'web'): Promise<Chapter> {
+    const url = version === 'web' 
       ? `${API_BASE_URL}/${encodeURIComponent(bookName)}%20${chapter}`
       : `${API_BASE_URL}/${encodeURIComponent(bookName)}%20${chapter}?translation=${version}`;
       
@@ -182,8 +182,8 @@ export const bibleApi = {
       reference: data.reference,
       verses,
       text: data.text,
-      translation_id: data.translation_id || 'kjv',
-      translation_name: data.translation_name || 'King James Version',
+      translation_id: data.translation_id || 'web',
+      translation_name: data.translation_name || this.getVersionName(version),
       translation_note: data.translation_note || ''
     };
   },
@@ -208,8 +208,13 @@ export const bibleApi = {
 };
 
 export const BIBLE_VERSIONS = [
+  { code: 'web', name: 'World English Bible' },
   { code: 'kjv', name: 'King James Version' },
-  { code: 'esv', name: 'English Standard Version' },
-  { code: 'niv', name: 'New International Version' },
-  { code: 'nlt', name: 'New Living Translation' },
+  { code: 'asv', name: 'American Standard Version' },
+  { code: 'bbe', name: 'Bible in Basic English' },
+  { code: 'darby', name: 'Darby Bible' },
+  { code: 'dra', name: 'Douay-Rheims 1899' },
+  { code: 'ylt', name: 'Young\'s Literal Translation' },
+  { code: 'oeb-us', name: 'Open English Bible (US)' },
+  { code: 'webbe', name: 'World English Bible (UK)' },
 ];
