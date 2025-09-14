@@ -106,34 +106,95 @@ const BIBLE_BOOKS = [
 ];
 
 export const bibleApi = {
-  // Get random verse
-  async getRandomVerse(version: string = 'web'): Promise<RandomVerse> {
-    // Get a random book and chapter to fetch a random verse
-    const randomBook = Math.floor(Math.random() * BIBLE_BOOKS.length);
-    const book = BIBLE_BOOKS[randomBook];
-    const randomChapter = Math.floor(Math.random() * book.chapters) + 1;
-    
-    const url = version === 'web' 
-      ? `${API_BASE_URL}/${book.name}%20${randomChapter}`
-      : `${API_BASE_URL}/${book.name}%20${randomChapter}?translation=${version}`;
-    
-    const response = await fetch(url);
-    if (!response.ok) {
-      throw new Error('Failed to fetch random verse');
+  // Simple in-memory cache for books per translation
+  _booksCache: {} as Record<string, Array<{ bookid: number; name: string; chapters: number }>>,
+
+  bollsVersionMap: {
+    web: 'WEB',
+    webbe: 'WEBBE',
+    kjv: 'KJV',
+    asv: 'ASV',
+    bbe: 'BBE',
+    ylt: 'YLT',
+    dra: 'DRA',
+    darby: 'DARBY',
+  } as Record<string, string>,
+
+  mapVersionToBolls(code: string): string {
+    const upper = code.toLowerCase();
+    return this.bollsVersionMap[upper] || 'WEB';
+  },
+
+  sanitizeHtml(html: string): string {
+    return html.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').trim();
+  },
+
+  async getBollsBooks(translation: string) {
+    if (this._booksCache[translation]) return this._booksCache[translation];
+    const resp = await fetch(`https://bolls.life/get-books/${translation}/`);
+    if (!resp.ok) throw new Error('Failed to fetch books');
+    const books = await resp.json();
+    this._booksCache[translation] = books;
+    return books;
+  },
+
+  async getBookId(translation: string, bookName: string): Promise<{ id: number; chapters: number; name: string } | null> {
+    const books = await this.getBollsBooks(translation);
+    const normalized = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+    // Handle common synonyms
+    const synonyms: Record<string, string[]> = {
+      'songofsolomon': ['songofsongs', 'canticles'],
+      'psalms': ['psalm'],
+      '1john': ['1stjohn', 'firstjohn'],
+      '2john': ['2ndjohn', 'secondjohn'],
+      '3john': ['3rdjohn', 'thirdjohn'],
+      '1peter': ['firstpeter'],
+      '2peter': ['secondpeter'],
+      '1samuel': ['firstsamuel'],
+      '2samuel': ['secondsamuel'],
+      '1kings': ['firstkings'],
+      '2kings': ['secondkings'],
+      '1chronicles': ['firstchronicles'],
+      '2chronicles': ['secondchronicles'],
+      '1thessalonians': ['firstthessalonians'],
+      '2thessalonians': ['secondthessalonians'],
+      '1corinthians': ['firstcorinthians'],
+      '2corinthians': ['secondcorinthians'],
+    };
+
+    const target = normalized(bookName);
+    let found = books.find((b: any) => normalized(b.name) === target);
+
+    if (!found) {
+      const alt = Object.entries(synonyms).find(([k, vals]) => k === target || vals.includes(target));
+      if (alt) {
+        found = books.find((b: any) => normalized(b.name) === alt[0]);
+      }
     }
-    const data = await response.json();
-    
-    // Return a random verse from the chapter
-    const verses = data.text.split('\n').filter((v: string) => v.trim());
-    const randomVerseIndex = Math.floor(Math.random() * verses.length);
-    const verseText = verses[randomVerseIndex] || data.text;
-    
+
+    return found ? { id: found.bookid, chapters: found.chapters, name: found.name } : null;
+  },
+
+  // Get random verse (via Bolls)
+  async getRandomVerse(version: string = 'web'): Promise<RandomVerse> {
+    const translation = this.mapVersionToBolls(version);
+    const books = await this.getBollsBooks(translation);
+    const book = books[Math.floor(Math.random() * books.length)];
+    const randomChapter = Math.floor(Math.random() * book.chapters) + 1;
+
+    const resp = await fetch(`https://bolls.life/get-text/${translation}/${book.bookid}/${randomChapter}/`);
+    if (!resp.ok) throw new Error('Failed to fetch random passage');
+    const data = await resp.json(); // array of verses
+    const verses = data as Array<{ verse: number; text: string }>;
+    const pick = verses[Math.floor(Math.random() * verses.length)];
+
     return {
-      reference: `${book.name} ${randomChapter}:${randomVerseIndex + 1}`,
-      text: verseText.replace(/^\d+\s*/, ''), // Remove verse number from beginning
-      translation_id: data.translation_id || version,
-      translation_name: data.translation_name || this.getVersionName(version),
-      translation_note: data.translation_note || ''
+      reference: `${book.name} ${randomChapter}:${pick.verse}`,
+      text: this.sanitizeHtml(pick.text),
+      translation_id: translation,
+      translation_name: this.getVersionName(version),
+      translation_note: 'Source: bolls.life'
     };
   },
 
@@ -142,115 +203,48 @@ export const bibleApi = {
     return version?.name || 'World English Bible';
   },
 
-  // Get all books
+  // Get all books (UI list – keep static canonical order)
   async getBooks(): Promise<Book[]> {
     return BIBLE_BOOKS;
   },
 
-  // Get chapter verses
+  // Get chapter verses (via Bolls)
   async getChapter(bookName: string, chapter: number, version: string = 'web'): Promise<Chapter> {
-    const url = version === 'web' 
-      ? `${API_BASE_URL}/${encodeURIComponent(bookName)}%20${chapter}`
-      : `${API_BASE_URL}/${encodeURIComponent(bookName)}%20${chapter}?translation=${version}`;
-      
-    const response = await fetch(url);
-    if (!response.ok) {
-      throw new Error('Failed to fetch chapter');
-    }
-    const data = await response.json();
-    
-    // Parse verses from the text
-    const verses: Verse[] = [];
-    const verseLines = data.text.split('\n').filter((line: string) => line.trim());
-    
-    verseLines.forEach((line: string, index: number) => {
-      const verseMatch = line.match(/^(\d+)\s+(.+)$/);
-      if (verseMatch) {
-        verses.push({
-          verse: parseInt(verseMatch[1]),
-          text: verseMatch[2]
-        });
-      } else if (line.trim()) {
-        verses.push({
-          verse: index + 1,
-          text: line.trim()
-        });
-      }
-    });
-    
-    // Fix known books with missing verses
-    const correctedVerses = this.correctMissingVerses(verses, bookName, chapter);
-    
+    const translation = this.mapVersionToBolls(version);
+    const info = await this.getBookId(translation, bookName);
+    if (!info) throw new Error(`Unknown book: ${bookName}`);
+
+    const resp = await fetch(`https://bolls.life/get-text/${translation}/${info.id}/${chapter}/`);
+    if (!resp.ok) throw new Error('Failed to fetch chapter');
+    const data = await resp.json(); // array of verses
+
+    const verses: Verse[] = (data as Array<{ verse: number; text: string }>).map(v => ({
+      verse: v.verse,
+      text: this.sanitizeHtml(v.text),
+    }));
+
     return {
-      reference: data.reference,
-      verses: correctedVerses,
-      text: data.text,
-      translation_id: data.translation_id || 'web',
-      translation_name: data.translation_name || this.getVersionName(version),
-      translation_note: data.translation_note || ''
+      reference: `${info.name} ${chapter}`,
+      verses,
+      text: verses.map(v => `${v.verse} ${v.text}`).join('\n'),
+      translation_id: translation,
+      translation_name: this.getVersionName(version),
+      translation_note: 'Source: bolls.life'
     };
   },
 
-  // Correct missing verses for specific books
-  correctMissingVerses(verses: Verse[], bookName: string, chapter: number): Verse[] {
-    const knownCorrections: { [key: string]: { [chapter: number]: number } } = {
-      '2 John': { 1: 13 },
-      '3 John': { 1: 15 },
-      'Jude': { 1: 25 },
-      'Philemon': { 1: 25 },
-      'Obadiah': { 1: 21 }
-    };
-
-    const expectedVerseCount = knownCorrections[bookName]?.[chapter];
-    if (!expectedVerseCount) return verses;
-
-    // If we have fewer verses than expected, ensure continuous numbering
-    if (verses.length < expectedVerseCount) {
-      const correctedVerses: Verse[] = [];
-      
-      for (let i = 1; i <= expectedVerseCount; i++) {
-        const existingVerse = verses.find(v => v.verse === i);
-        if (existingVerse) {
-          correctedVerses.push(existingVerse);
-        } else {
-          // For missing verses, try to find unnumbered text that might belong here
-          const potentialVerse = verses.find(v => !correctedVerses.some(cv => cv.verse === v.verse));
-          if (potentialVerse) {
-            correctedVerses.push({
-              verse: i,
-              text: potentialVerse.text
-            });
-          } else {
-            correctedVerses.push({
-              verse: i,
-              text: `[Verse ${i} - Please use a different Bible version for complete text]`
-            });
-          }
-        }
-      }
-      
-      return correctedVerses;
-    }
-
-    return verses;
-  },
-
-  // Search verses
+  // Search verses (via Bolls – default to WEB)
   async searchVerses(query: string): Promise<SearchResult> {
-    // For now, return a simple search result
-    // Note: bible-api.com doesn't have a direct search endpoint
-    const response = await fetch(`${API_BASE_URL}/${encodeURIComponent(query)}`);
-    if (!response.ok) {
-      return { verses: [] };
-    }
-    const data = await response.json();
-    
-    return {
-      verses: [{
-        reference: data.reference || query,
-        text: data.text || 'No results found'
-      }]
-    };
+    if (!query) return { verses: [] };
+    const translation = this.mapVersionToBolls('web');
+    const resp = await fetch(`https://bolls.life/v2/find/${translation}?search=${encodeURIComponent(query)}&limit=20&page=1`);
+    if (!resp.ok) return { verses: [] };
+    const data = await resp.json();
+    const results = (data.results || []).map((r: any) => ({
+      reference: `${r.book} ${r.chapter}:${r.verse}`,
+      text: this.sanitizeHtml(r.text)
+    }));
+    return { verses: results };
   }
 };
 
