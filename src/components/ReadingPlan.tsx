@@ -70,7 +70,7 @@ export const ReadingPlan = ({ onNavigate }: ReadingPlanProps) => {
     return (
       <Card className="bg-card/50 backdrop-blur-sm border-border/20">
         <CardContent className="p-6 text-center">
-          <p className="text-muted-foreground">Loading today's reading plan...</p>
+          <p className="text-muted-foreground text-center">Loading today's reading plan...</p>
         </CardContent>
       </Card>
     );

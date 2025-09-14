@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Search } from "lucide-react";
 import { bibleApi, SearchResult } from "@/lib/api";
-import { Skeleton } from "@/components/ui/skeleton";
+import { HandLoader } from "./HandLoader";
 
 export const SearchBar = () => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -47,21 +47,7 @@ export const SearchBar = () => {
       </Card>
 
       {isLoading && activeSearch && (
-        <Card className="border-0 shadow-gentle bg-card/80 backdrop-blur-sm">
-          <CardHeader>
-            <CardTitle className="text-lg font-crimson text-primary">
-              Search Results
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <div key={i} className="space-y-2">
-                <Skeleton className="h-4 w-1/4" />
-                <Skeleton className="h-16 w-full" />
-              </div>
-            ))}
-          </CardContent>
-        </Card>
+        <HandLoader message="Searching verses..." />
       )}
 
       {error && activeSearch && (

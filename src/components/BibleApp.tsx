@@ -20,6 +20,8 @@ import { Menu } from "lucide-react";
 
 type View = 'home' | 'books' | 'chapters' | 'verses' | 'search' | 'bookmarks' | 'reading-plan' | 'history' | 'settings';
 
+import { HandLoader } from "./HandLoader";
+
 export const BibleApp = () => {
   const [version, setVersion] = useState('web');
   const [currentView, setCurrentView] = useState<View>('home');
@@ -135,17 +137,7 @@ export const BibleApp = () => {
 
       case 'verses':
         if (chapterLoading) {
-          return (
-            <div className="space-y-4">
-              <Skeleton className="h-8 w-1/3" />
-              {Array.from({ length: 10 }).map((_, i) => (
-                <div key={i} className="flex gap-3 p-3">
-                  <Skeleton className="h-8 w-8 rounded-full" />
-                  <Skeleton className="h-16 flex-1" />
-                </div>
-              ))}
-            </div>
-          );
+          return <HandLoader message="Loading chapter verses..." />;
         }
 
         return chapterData && selectedBook && selectedChapter ? (

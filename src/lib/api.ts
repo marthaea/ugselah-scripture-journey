@@ -178,14 +178,61 @@ export const bibleApi = {
       }
     });
     
+    // Fix known books with missing verses
+    const correctedVerses = this.correctMissingVerses(verses, bookName, chapter);
+    
     return {
       reference: data.reference,
-      verses,
+      verses: correctedVerses,
       text: data.text,
       translation_id: data.translation_id || 'web',
       translation_name: data.translation_name || this.getVersionName(version),
       translation_note: data.translation_note || ''
     };
+  },
+
+  // Correct missing verses for specific books
+  correctMissingVerses(verses: Verse[], bookName: string, chapter: number): Verse[] {
+    const knownCorrections: { [key: string]: { [chapter: number]: number } } = {
+      '2 John': { 1: 13 },
+      '3 John': { 1: 15 },
+      'Jude': { 1: 25 },
+      'Philemon': { 1: 25 },
+      'Obadiah': { 1: 21 }
+    };
+
+    const expectedVerseCount = knownCorrections[bookName]?.[chapter];
+    if (!expectedVerseCount) return verses;
+
+    // If we have fewer verses than expected, ensure continuous numbering
+    if (verses.length < expectedVerseCount) {
+      const correctedVerses: Verse[] = [];
+      
+      for (let i = 1; i <= expectedVerseCount; i++) {
+        const existingVerse = verses.find(v => v.verse === i);
+        if (existingVerse) {
+          correctedVerses.push(existingVerse);
+        } else {
+          // For missing verses, try to find unnumbered text that might belong here
+          const potentialVerse = verses.find(v => !correctedVerses.some(cv => cv.verse === v.verse));
+          if (potentialVerse) {
+            correctedVerses.push({
+              verse: i,
+              text: potentialVerse.text
+            });
+          } else {
+            correctedVerses.push({
+              verse: i,
+              text: `[Verse ${i} - Please use a different Bible version for complete text]`
+            });
+          }
+        }
+      }
+      
+      return correctedVerses;
+    }
+
+    return verses;
   },
 
   // Search verses

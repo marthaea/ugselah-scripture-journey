@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Book, bibleApi } from "@/lib/api";
 import { Skeleton } from "@/components/ui/skeleton";
+import { HandLoader } from "./HandLoader";
 
 interface BooksListProps {
   onBookSelect: (book: Book) => void;
@@ -16,20 +17,7 @@ export const BooksList = ({ onBookSelect }: BooksListProps) => {
   });
 
   if (isLoading) {
-    return (
-      <Card className="border-0 shadow-gentle bg-card/80 backdrop-blur-sm">
-        <CardHeader>
-          <CardTitle className="font-crimson text-primary">Bible Books</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-            {Array.from({ length: 12 }).map((_, i) => (
-              <Skeleton key={i} className="h-12 w-full" />
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-    );
+    return <HandLoader message="Loading Bible books..." />;
   }
 
   if (error) {
