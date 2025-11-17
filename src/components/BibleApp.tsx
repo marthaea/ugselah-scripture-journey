@@ -13,12 +13,16 @@ import { Sidebar } from "./Sidebar";
 import { Settings } from "./Settings";
 import { BookmarksView } from "./BookmarksView";
 import { ReadingHistoryView } from "./ReadingHistoryView";
+import { ReadingStreaks } from "./ReadingStreaks";
+import { VerseMemorization } from "./VerseMemorization";
+import { PrayerJournal } from "./PrayerJournal";
+import { Devotionals } from "./Devotionals";
 import { Book, bibleApi, Chapter } from "@/lib/api";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Menu } from "lucide-react";
 
-type View = 'home' | 'books' | 'chapters' | 'verses' | 'search' | 'bookmarks' | 'reading-plan' | 'history' | 'settings';
+type View = 'home' | 'books' | 'chapters' | 'verses' | 'search' | 'bookmarks' | 'reading-plan' | 'history' | 'settings' | 'streaks' | 'memorization' | 'prayer' | 'devotionals';
 
 import { HandLoader } from "./HandLoader";
 
@@ -78,7 +82,7 @@ export const BibleApp = () => {
               <Button 
                 onClick={() => setCurrentView('books')}
                 size="lg"
-                className="bg-gradient-spiritual text-primary-foreground shadow-elevated hover:shadow-gentle transition-all duration-300 px-8 py-4 text-lg font-semibold"
+                className="bg-secondary hover:bg-secondary/90 text-secondary-foreground shadow-elevated hover:shadow-gentle transition-all duration-300 px-8 py-4 text-lg font-semibold"
               >
                 📖 Read the Bible
               </Button>
@@ -162,6 +166,18 @@ export const BibleApp = () => {
 
       case 'settings':
         return <Settings version={version} onVersionChange={setVersion} />;
+
+      case 'streaks':
+        return <ReadingStreaks />;
+
+      case 'memorization':
+        return <VerseMemorization />;
+
+      case 'prayer':
+        return <PrayerJournal />;
+
+      case 'devotionals':
+        return <Devotionals />;
 
       default:
         return null;
