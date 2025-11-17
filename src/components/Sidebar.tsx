@@ -9,7 +9,10 @@ import {
   Calendar,
   History,
   Settings,
-  ChevronRight
+  ChevronRight,
+  Flame,
+  Brain,
+  Heart
 } from "lucide-react";
 
 interface SidebarProps {
@@ -22,10 +25,14 @@ export const Sidebar = ({ currentView, onViewChange, onClose }: SidebarProps) =>
   const menuItems = [
     { id: 'home', label: 'Home', icon: Home },
     { id: 'books', label: 'Read the Bible', icon: Book },
+    { id: 'devotionals', label: 'Daily Devotionals', icon: Book },
     { id: 'search', label: 'Search', icon: Search },
     { id: 'bookmarks', label: 'Bookmarks', icon: Bookmark },
     { id: 'reading-plan', label: 'Reading Plans', icon: Calendar },
     { id: 'history', label: 'Reading History', icon: History },
+    { id: 'streaks', label: 'Reading Streaks', icon: Flame },
+    { id: 'memorization', label: 'Memorization', icon: Brain },
+    { id: 'prayer', label: 'Prayer Journal', icon: Heart },
   ];
 
   const handleItemClick = (viewId: string) => {
