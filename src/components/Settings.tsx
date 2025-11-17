@@ -25,8 +25,27 @@ export const Settings = ({ version, onVersionChange }: SettingsProps) => {
     readingReminders: true,
   });
 
+  // Apply dark mode on mount
+  useEffect(() => {
+    if (settings.darkMode) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, [settings.darkMode]);
+
   const updateSetting = (key: string, value: any) => {
     setSettings(prev => ({ ...prev, [key]: value }));
+    
+    // Apply dark mode immediately
+    if (key === 'darkMode') {
+      if (value) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+    
     toast({
       title: "Setting updated",
       description: `${key.replace(/([A-Z])/g, ' $1').toLowerCase()} has been updated.`,
