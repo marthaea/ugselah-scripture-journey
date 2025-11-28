@@ -2,10 +2,12 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Slider } from "@/components/ui/slider";
-import { Bookmark, BookmarkCheck, Volume2, Share2, Palette } from "lucide-react";
+import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { Bookmark, BookmarkCheck, Volume2, Share2, Palette, ImageIcon } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Verse } from "@/lib/api";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { VerseCard } from "./VerseCard";
 
 interface VersesDisplayProps {
   verses: Verse[];
@@ -244,6 +246,27 @@ export const VersesDisplay = ({ verses, bookName, chapterNumber }: VersesDisplay
                     >
                       <Share2 className="h-4 w-4" />
                     </Button>
+
+                    {/* Verse Card Button */}
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-8 w-8 p-0 hover:bg-accent/20 touch-manipulation"
+                          title="Create verse card"
+                        >
+                          <ImageIcon className="h-4 w-4" />
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="max-w-lg p-0 border-none bg-transparent">
+                        <VerseCard
+                          verse={verse.text}
+                          reference={`${bookName} ${chapterNumber}:${verseNumber}`}
+                          onBookmark={() => handleBookmark(verseNumber)}
+                        />
+                      </DialogContent>
+                    </Dialog>
                   </div>
                 </div>
               </div>
