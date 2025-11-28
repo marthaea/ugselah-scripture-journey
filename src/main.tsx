@@ -2,17 +2,17 @@ import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
 import './index.css'
 
-createRoot(document.getElementById("root")!).render(<App />);
-
-// Register service worker for offline functionality
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js')
-      .then(registration => {
-        console.log('SW registered:', registration);
-      })
-      .catch(error => {
-        console.log('SW registration failed:', error);
-      });
-  });
+// Apply dark mode before render to prevent flash
+const storedSettings = localStorage.getItem('scripture-settings');
+if (storedSettings) {
+  try {
+    const settings = JSON.parse(storedSettings);
+    if (settings.darkMode) {
+      document.documentElement.classList.add('dark');
+    }
+  } catch (e) {
+    // Ignore parsing errors
+  }
 }
+
+createRoot(document.getElementById("root")!).render(<App />);

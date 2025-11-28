@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
@@ -32,6 +32,34 @@ export const BibleApp = () => {
   const [selectedBook, setSelectedBook] = useState<Book | null>(null);
   const [selectedChapter, setSelectedChapter] = useState<number | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isTransitioning, setIsTransitioning] = useState(false);
+
+  // Apply theme on mount from localStorage
+  useEffect(() => {
+    const storedSettings = localStorage.getItem('scripture-settings');
+    if (storedSettings) {
+      try {
+        const settings = JSON.parse(storedSettings);
+        if (settings.darkMode) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      } catch (e) {
+        console.error('Failed to parse settings:', e);
+      }
+    }
+  }, []);
+
+  // Handle view changes with transition
+  const handleViewChange = (view: View) => {
+    if (view === currentView) return;
+    setIsTransitioning(true);
+    setTimeout(() => {
+      setCurrentView(view);
+      setIsTransitioning(false);
+    }, 150);
+  };
 
   const { data: chapterData, isLoading: chapterLoading } = useQuery<Chapter>({
     queryKey: ['chapter', selectedBook?.name, selectedChapter, version],
@@ -185,7 +213,7 @@ export const BibleApp = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-peaceful">
+    <div className="min-h-screen bg-gradient-peaceful transition-colors duration-300">
       <div className="flex w-full">
         {/* Sidebar */}
         <div className={`fixed inset-y-0 left-0 z-50 transition-transform duration-300 transform-gpu ${
@@ -193,7 +221,7 @@ export const BibleApp = () => {
         } lg:translate-x-0 lg:static lg:z-auto will-change-transform`}>
           <Sidebar 
             currentView={currentView}
-            onViewChange={(view) => setCurrentView(view as View)}
+            onViewChange={(view) => handleViewChange(view as View)}
             onClose={() => setSidebarOpen(false)}
           />
         </div>
@@ -201,7 +229,7 @@ export const BibleApp = () => {
         {/* Overlay for mobile */}
         {sidebarOpen && (
           <div 
-            className="fixed inset-0 bg-black/50 z-40 lg:hidden" 
+            className="fixed inset-0 bg-black/50 z-40 lg:hidden transition-opacity duration-300" 
             onClick={() => setSidebarOpen(false)}
           />
         )}
@@ -212,14 +240,16 @@ export const BibleApp = () => {
             version={version}
             onVersionChange={setVersion}
             currentView={currentView}
-            onViewChange={(view) => setCurrentView(view as View)}
+            onViewChange={(view) => handleViewChange(view as View)}
             onBack={handleBack}
             canGoBack={canGoBack}
             onMenuClick={() => setSidebarOpen(true)}
           />
 
           <main className="flex-1 p-3 sm:p-4 lg:p-8 overflow-x-hidden w-full">
-            <div className="max-w-4xl mx-auto w-full">
+            <div className={`max-w-4xl mx-auto w-full transition-all duration-300 ${
+              isTransitioning ? 'opacity-0 translate-y-2' : 'opacity-100 translate-y-0'
+            }`}>
               {renderContent()}
             </div>
           </main>
