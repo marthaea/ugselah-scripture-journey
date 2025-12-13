@@ -129,9 +129,14 @@
     @apply bg-background text-foreground font-inter;
     background: var(--gradient-peaceful);
     min-height: 100vh;
+    min-height: 100dvh;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  html, body, #root {
+    background-color: hsl(var(--background));
   }
 
   h1, h2, h3, h4, h5, h6 {

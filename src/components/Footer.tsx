@@ -1,14 +1,14 @@
 export const Footer = () => {
   return (
-    <footer className="mt-16 py-8 border-t border-border/50 bg-card/50 backdrop-blur-sm">
+    <footer className="mt-8 py-6 bg-transparent">
       <div className="container mx-auto px-4 text-center">
-        <p className="text-sm text-muted-foreground">
-          Made by those wonderful people at{" "}
+        <p className="text-xs text-muted-foreground/50">
+          Made by{" "}
           <a 
             href="https://nexushavenn.netlify.app" 
             target="_blank" 
             rel="noopener noreferrer"
-            className="font-medium text-accent hover:text-accent/80 transition-colors underline"
+            className="text-muted-foreground/60 hover:text-muted-foreground/80 transition-colors"
           >
             Nexus
           </a>
