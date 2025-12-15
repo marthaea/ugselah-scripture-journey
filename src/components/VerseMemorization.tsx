@@ -3,9 +3,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
-import { Brain, Plus, Trash2, Eye, EyeOff } from "lucide-react";
+import { Brain, Plus, Trash2, Eye, EyeOff, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
+import { bibleApi } from "@/lib/api";
 
 interface MemoryVerse {
   id: string;
@@ -20,20 +21,70 @@ export const VerseMemorization = () => {
   const [verses, setVerses] = useLocalStorage<MemoryVerse[]>('memory-verses', []);
   const [showingText, setShowingText] = useState<Record<string, boolean>>({});
   const [newReference, setNewReference] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
-  const addVerse = (reference: string, text: string) => {
-    const newVerse: MemoryVerse = {
-      id: `${Date.now()}-${reference}`,
-      reference,
-      text,
-      addedDate: Date.now(),
-      reviewCount: 0,
-      masteryLevel: 0,
-    };
-    setVerses([...verses, newVerse]);
-    setNewReference('');
-    toast({ title: "Verse added", description: "Added to your memorization list!" });
+  const parseReference = (ref: string): { book: string; chapter: number; verse: number } | null => {
+    // Parse references like "John 3:16", "1 Corinthians 13:4", "Psalm 23:1"
+    const match = ref.match(/^(.+?)\s+(\d+):(\d+)$/);
+    if (match) {
+      return {
+        book: match[1].trim(),
+        chapter: parseInt(match[2]),
+        verse: parseInt(match[3])
+      };
+    }
+    return null;
+  };
+
+  const addVerse = async () => {
+    if (!newReference.trim()) {
+      toast({ title: "Error", description: "Please enter a verse reference", variant: "destructive" });
+      return;
+    }
+
+    const parsed = parseReference(newReference.trim());
+    if (!parsed) {
+      toast({ 
+        title: "Invalid format", 
+        description: "Please use format: Book Chapter:Verse (e.g., John 3:16)", 
+        variant: "destructive" 
+      });
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const chapter = await bibleApi.getChapter(parsed.book, parsed.chapter);
+      const verseData = chapter.verses.find(v => v.verse === parsed.verse);
+      
+      if (!verseData) {
+        toast({ title: "Verse not found", description: "Could not find that verse", variant: "destructive" });
+        setIsLoading(false);
+        return;
+      }
+
+      const newVerse: MemoryVerse = {
+        id: `${Date.now()}-${newReference}`,
+        reference: `${chapter.reference}:${parsed.verse}`,
+        text: verseData.text,
+        addedDate: Date.now(),
+        reviewCount: 0,
+        masteryLevel: 0,
+      };
+      
+      setVerses([...verses, newVerse]);
+      setNewReference('');
+      toast({ title: "Verse added", description: "Added to your memorization list!" });
+    } catch (error) {
+      toast({ 
+        title: "Error", 
+        description: "Could not fetch verse. Check the reference and try again.", 
+        variant: "destructive" 
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const removeVerse = (id: string) => {
@@ -78,16 +129,11 @@ export const VerseMemorization = () => {
               placeholder="Enter reference (e.g., John 3:16)"
               value={newReference}
               onChange={(e) => setNewReference(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && !isLoading && addVerse()}
+              disabled={isLoading}
             />
-            <Button 
-              onClick={() => {
-                if (newReference.trim()) {
-                  // In real implementation, fetch the verse text
-                  addVerse(newReference, "For God so loved the world...");
-                }
-              }}
-            >
-              <Plus className="h-4 w-4" />
+            <Button onClick={addVerse} disabled={isLoading}>
+              {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
             </Button>
           </div>
         </CardContent>
