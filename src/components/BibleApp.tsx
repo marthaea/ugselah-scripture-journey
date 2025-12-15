@@ -107,13 +107,12 @@ export const BibleApp = () => {
             
             {/* Read Bible Button */}
             <div className="text-center">
-              <Button 
+              <button 
                 onClick={() => setCurrentView('books')}
-                size="lg"
-                className="bg-secondary hover:bg-secondary/90 text-secondary-foreground shadow-elevated hover:shadow-gentle transition-all duration-300 px-8 py-4 text-lg font-semibold"
+                className="btn-read-bible"
               >
                 📖 Read the Bible
-              </Button>
+              </button>
             </div>
             
             <QuickNavigation 

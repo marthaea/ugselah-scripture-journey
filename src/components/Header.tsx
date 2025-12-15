@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, Menu } from "lucide-react";
+import { Menu } from "lucide-react";
 import { BIBLE_VERSIONS } from "@/lib/api";
 
 interface HeaderProps {
@@ -48,15 +48,24 @@ export const Header = ({
             </Button>
 
             {canGoBack && (
-              <Button
-                variant="ghost"
-                size="sm"
+              <button
                 onClick={onBack}
-                className="flex items-center gap-2"
+                className="btn-back-animated"
+                title="Go back"
               >
-                <ArrowLeft className="w-4 h-4" />
-                Back
-              </Button>
+                <div className="button-box">
+                  <span className="button-elem">
+                    <svg viewBox="0 0 46 40" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M46 20.038c0-.7-.3-1.5-.8-2.1l-16-17c-1.1-1-3.2-1.4-4.4-.3-1.2 1.1-1.2 3.3 0 4.4l11.3 11.9H3c-1.7 0-3 1.3-3 3s1.3 3 3 3h33.1l-11.3 11.9c-1 1-1.2 3.3 0 4.4 1.2 1.1 3.3.8 4.4-.3l16-17c.5-.5.8-1.1.8-1.9z" />
+                    </svg>
+                  </span>
+                  <span className="button-elem">
+                    <svg viewBox="0 0 46 40">
+                      <path d="M46 20.038c0-.7-.3-1.5-.8-2.1l-16-17c-1.1-1-3.2-1.4-4.4-.3-1.2 1.1-1.2 3.3 0 4.4l11.3 11.9H3c-1.7 0-3 1.3-3 3s1.3 3 3 3h33.1l-11.3 11.9c-1 1-1.2 3.3 0 4.4 1.2 1.1 3.3.8 4.4-.3l16-17c.5-.5.8-1.1.8-1.9z" />
+                    </svg>
+                  </span>
+                </div>
+              </button>
             )}
             
             <div className="flex items-center gap-3">

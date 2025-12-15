@@ -21,18 +21,34 @@ export const VersesDisplay = ({ verses, bookName, chapterNumber }: VersesDisplay
   const [fontSize, setFontSize] = useState(18);
   const [bookmarkedVerses, setBookmarkedVerses] = useLocalStorage<{[key: string]: number[]}>('scripture-bookmarks', {});
   const [readingHistory, setReadingHistory] = useLocalStorage<{bookName: string, chapter: number, timestamp: number}[]>('scripture-history', []);
+  const [readingStreakHistory, setReadingStreakHistory] = useLocalStorage<{date: string, chaptersRead: number}[]>('reading-history-streak', []);
   
   const chapterKey = `${bookName}-${chapterNumber}`;
   const currentBookmarks = bookmarkedVerses[chapterKey] || [];
 
-  // Save to reading history when component mounts
+  // Save to reading history and update streak when component mounts
   useEffect(() => {
     const newEntry = { bookName, chapter: chapterNumber, timestamp: Date.now() };
     setReadingHistory(prev => {
       const filtered = prev.filter(entry => !(entry.bookName === bookName && entry.chapter === chapterNumber));
       return [newEntry, ...filtered].slice(0, 50); // Keep last 50 entries
     });
-  }, [bookName, chapterNumber, setReadingHistory]);
+
+    // Update reading streak
+    const today = new Date().toISOString().split('T')[0];
+    setReadingStreakHistory(prev => {
+      const existingToday = prev.find(day => day.date === today);
+      if (existingToday) {
+        return prev.map(day => 
+          day.date === today 
+            ? { ...day, chaptersRead: day.chaptersRead + 1 }
+            : day
+        );
+      } else {
+        return [...prev, { date: today, chaptersRead: 1 }];
+      }
+    });
+  }, [bookName, chapterNumber, setReadingHistory, setReadingStreakHistory]);
 
   const highlightColors = [
     { name: 'Yellow', class: 'bg-yellow-200/70 dark:bg-yellow-900/30', color: 'yellow' },
