@@ -115,6 +115,19 @@ export const Settings = ({ version, onVersionChange }: SettingsProps) => {
         </CardContent>
       </Card>
 
+      <Card className="bg-card/50 backdrop-blur-sm border-border/20">
+        <CardHeader><CardTitle className="text-lg font-crimson text-primary">App Information</CardTitle></CardHeader>
+        <CardContent className="space-y-2">
+          <div className="flex items-center justify-between">
+            <Label>Version</Label>
+            <span className="text-sm font-mono text-muted-foreground">1.0.0</span>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Last updated: December 17, 2024
+          </p>
+        </CardContent>
+      </Card>
+
       <div className="text-center">
         <Button onClick={resetSettings} variant="outline" className="w-full sm:w-auto px-8">Reset All Settings</Button>
       </div>
