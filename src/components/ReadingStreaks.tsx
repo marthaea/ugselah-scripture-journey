@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { calculateStreaks as calculateStreaks_, localDateKey } from "@/lib/readingLogic";
 import { Flame, Trophy, Calendar } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
@@ -24,67 +25,10 @@ export const ReadingStreaks = ({ onReadingComplete }: ReadingStreaksProps) => {
   }, [readingHistory]);
 
   const calculateStreaks = () => {
-    if (readingHistory.length === 0) {
-      setCurrentStreak(0);
-      setLongestStreak(0);
-      setTotalDays(0);
-      return;
-    }
-
-    const sortedHistory = [...readingHistory].sort((a, b) => 
-      new Date(b.date).getTime() - new Date(a.date).getTime()
-    );
-
-    // Calculate current streak
-    let streak = 0;
-    const today = new Date().toDateString();
-    const yesterday = new Date(Date.now() - 86400000).toDateString();
-    
-    for (let i = 0; i < sortedHistory.length; i++) {
-      const recordDate = new Date(sortedHistory[i].date).toDateString();
-      
-      if (i === 0) {
-        if (recordDate === today || recordDate === yesterday) {
-          streak = 1;
-        } else {
-          break;
-        }
-      } else {
-        const prevDate = new Date(sortedHistory[i - 1].date);
-        const currDate = new Date(sortedHistory[i].date);
-        const diffDays = Math.floor((prevDate.getTime() - currDate.getTime()) / 86400000);
-        
-        if (diffDays === 1) {
-          streak++;
-        } else {
-          break;
-        }
-      }
-    }
-    
-    setCurrentStreak(streak);
-
-    // Calculate longest streak
-    let maxStreak = 0;
-    let tempStreak = 1;
-    
-    for (let i = 1; i < sortedHistory.length; i++) {
-      const prevDate = new Date(sortedHistory[i - 1].date);
-      const currDate = new Date(sortedHistory[i].date);
-      const diffDays = Math.floor((prevDate.getTime() - currDate.getTime()) / 86400000);
-      
-      if (diffDays === 1) {
-        tempStreak++;
-      } else {
-        maxStreak = Math.max(maxStreak, tempStreak);
-        tempStreak = 1;
-      }
-    }
-    maxStreak = Math.max(maxStreak, tempStreak);
-    setLongestStreak(maxStreak);
-
-    // Total days
-    setTotalDays(readingHistory.length);
+    const summary = calculateStreaks_(readingHistory, localDateKey());
+    setCurrentStreak(summary.current);
+    setLongestStreak(summary.longest);
+    setTotalDays(summary.totalDays);
   };
 
   const achievements = [

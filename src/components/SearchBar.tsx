@@ -59,7 +59,7 @@ export const SearchBar = () => {
           </CardHeader>
           <CardContent>
             <p className="text-muted-foreground text-center">
-              Error searching verses. Please try again.
+              Search needs the internet, and we couldn't reach the Bible service just now. Check your connection and try again. Chapters you've read before still open.
             </p>
           </CardContent>
         </Card>

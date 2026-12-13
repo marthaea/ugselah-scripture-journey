@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { dailyReading } from "@/lib/readingLogic";
 
 interface ReadingPlanProps {
   onNavigate?: (book: string, chapter: number, verse?: number) => void;
@@ -25,29 +26,12 @@ export const ReadingPlan = ({ onNavigate }: ReadingPlanProps) => {
   useEffect(() => {
     // Generate or fetch today's reading plan
     const today = new Date().toDateString();
-    const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / (1000 * 60 * 60 * 24));
-    
-    // Simple rotation through popular books
-    const books = [
-      { name: "Psalms", chapters: 150, title: "Songs of Praise" },
-      { name: "Proverbs", chapters: 31, title: "Wisdom Literature" },
-      { name: "Matthew", chapters: 28, title: "Gospel of Matthew" },
-      { name: "John", chapters: 21, title: "Gospel of John" },
-      { name: "Romans", chapters: 16, title: "Paul's Letter" },
-      { name: "1 Corinthians", chapters: 16, title: "Paul's Teaching" },
-    ];
-    
-    const selectedBook = books[dayOfYear % books.length];
-    const chapter = (dayOfYear % selectedBook.chapters) + 1;
+    const plan = dailyReading(new Date());
     
     const reading: DailyReading = {
       date: today,
       readings: [
-        {
-          book: selectedBook.name,
-          chapter: chapter,
-          title: selectedBook.title
-        }
+        plan
       ],
       completed: completedPlans[today] || false
     };
