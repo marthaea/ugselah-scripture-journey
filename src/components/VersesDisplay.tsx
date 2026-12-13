@@ -7,6 +7,7 @@ import { Bookmark, BookmarkCheck, Volume2, Share2, Palette, ImageIcon } from "lu
 import { useToast } from "@/hooks/use-toast";
 import { Verse } from "@/lib/api";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { localDateKey, recordReading } from "@/lib/readingLogic";
 import { VerseCard } from "./VerseCard";
 
 interface VersesDisplayProps {
@@ -35,19 +36,8 @@ export const VersesDisplay = ({ verses, bookName, chapterNumber }: VersesDisplay
     });
 
     // Update reading streak
-    const today = new Date().toISOString().split('T')[0];
-    setReadingStreakHistory(prev => {
-      const existingToday = prev.find(day => day.date === today);
-      if (existingToday) {
-        return prev.map(day => 
-          day.date === today 
-            ? { ...day, chaptersRead: day.chaptersRead + 1 }
-            : day
-        );
-      } else {
-        return [...prev, { date: today, chaptersRead: 1 }];
-      }
-    });
+    // The reader's own day, not the UTC day (reading at 1 a.m. in Kampala counts for today).
+    setReadingStreakHistory(prev => recordReading(prev, localDateKey()));
   }, [bookName, chapterNumber, setReadingHistory, setReadingStreakHistory]);
 
   const highlightColors = [

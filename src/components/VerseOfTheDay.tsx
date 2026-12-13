@@ -81,7 +81,7 @@ export const VerseOfTheDay = ({ version }: VerseOfTheDayProps) => {
         </CardHeader>
         <CardContent>
           <p className="text-center opacity-80">
-            Error loading verse of the day
+            We couldn't reach the Bible service just now. Today's verse will show once you're back online.
           </p>
         </CardContent>
       </Card>

@@ -17,7 +17,7 @@ import { ReadingStreaks } from "./ReadingStreaks";
 import { VerseMemorization } from "./VerseMemorization";
 import { PrayerJournal } from "./PrayerJournal";
 import { Devotionals } from "./Devotionals";
-import { Book, bibleApi, Chapter } from "@/lib/api";
+import { Book, bibleApi, Chapter, BIBLE_BOOKS } from "@/lib/api";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Menu } from "lucide-react";
@@ -61,7 +61,7 @@ export const BibleApp = () => {
     }, 150);
   };
 
-  const { data: chapterData, isLoading: chapterLoading } = useQuery<Chapter>({
+  const { data: chapterData, isLoading: chapterLoading, isError: chapterFailed, refetch: retryChapter, isFetching: chapterRetrying } = useQuery<Chapter>({
     queryKey: ['chapter', selectedBook?.name, selectedChapter, version],
     queryFn: () => bibleApi.getChapter(selectedBook!.name, selectedChapter!, version),
     enabled: currentView === 'verses' && selectedBook && selectedChapter !== null,
@@ -91,8 +91,9 @@ export const BibleApp = () => {
   const canGoBack = currentView === 'verses' || currentView === 'chapters';
 
   const handleQuickNavigation = (book: string, chapter: number, verse?: number) => {
-    // Find the book in our list
-    const foundBook = { name: book, chapters: 50 }; // Simplified for demo
+    // Use the real chapter count, so the chapter list matches the book.
+    const known = BIBLE_BOOKS.find((b) => b.name.toLowerCase() === book.toLowerCase());
+    const foundBook = known ?? { name: book, chapters: chapter };
     setSelectedBook(foundBook);
     setSelectedChapter(chapter);
     setCurrentView('verses');
@@ -171,12 +172,41 @@ export const BibleApp = () => {
           return <HandLoader message="Loading chapter verses..." />;
         }
 
+        if (chapterFailed && !chapterData) {
+          return (
+            <div className="max-w-xl mx-auto text-center space-y-4 p-6 rounded-lg bg-card/80 shadow-gentle" role="alert">
+              <h2 className="text-2xl font-crimson text-primary">
+                {selectedBook?.name} {selectedChapter} isn't available right now
+              </h2>
+              <p className="text-muted-foreground">
+                We couldn't reach the Bible service, and this chapter isn't saved on your device yet.
+                Chapters you've read before still open without the internet.
+              </p>
+              <div className="flex gap-3 justify-center">
+                <button className="btn-read-bible" onClick={() => retryChapter()} disabled={chapterRetrying}>
+                  {chapterRetrying ? "Trying again..." : "Try again"}
+                </button>
+                <button className="underline text-primary" onClick={() => handleViewChange('history')}>
+                  Open a chapter I've read
+                </button>
+              </div>
+            </div>
+          );
+        }
+
         return chapterData && selectedBook && selectedChapter ? (
-          <VersesDisplay
-            verses={chapterData.verses}
-            bookName={selectedBook.name}
-            chapterNumber={selectedChapter}
-          />
+          <>
+            {chapterData.savedCopy && (
+              <p className="max-w-3xl mx-auto mb-4 text-sm text-center text-muted-foreground bg-card/60 rounded-md p-2" role="status">
+                You're offline, so this is the copy saved on your device.
+              </p>
+            )}
+            <VersesDisplay
+              verses={chapterData.verses}
+              bookName={selectedBook.name}
+              chapterNumber={selectedChapter}
+            />
+          </>
         ) : null;
 
       case 'search':
